@@ -1,0 +1,51 @@
+<div class="compare-title text-center mt-4">
+    <h3 class="fw-bold">Comparar Pokémon</h3>
+</div>
+
+<div class="search-container p-3 shadow-sm rounded bg-white mx-auto my-4">
+
+    <label class="form-label fw-bold mb-2">Buscar Pokémon</label>
+
+    <input type="text" class="form-control search-input mb-2" placeholder="Escribe un nombre..." [(ngModel)]="query"
+        (input)="onSearchChange()" />
+
+    <!-- Sugerencias -->
+    @if (suggestions.length > 0) {
+    <ul class="suggestions list-group mt-2">
+        @for (name of suggestions; track $index) {
+        <li class="list-group-item suggestion-item" (click)="selectSuggestion(name)">
+            {{ name | titlecase }}
+        </li>
+        }
+    </ul>
+    }
+</div>
+
+@if (pokemonSearchResult) {
+<div class="d-flex justify-content-center mt-3 mb-3">
+    <div class="pokemon-card">
+        <img class="pokemon-img" [src]="pokemonSearchResult.sprites.front_default" [alt]="pokemonSearchResult.name" />
+
+        <h2 class="pokemon-name">{{ pokemonSearchResult.name | titlecase }}</h2>
+
+        <!-- TIPOS -->
+        <div class="pokemon-types">
+            @for (t of pokemonSearchResult.types; track t.type.name) {
+            <span class="type" [ngClass]="t.type.name">
+                {{ t.type.name | titlecase }}
+            </span>
+            }
+        </div>
+
+        <!-- STATS -->
+        <div class="pokemon-stats">
+            @for (s of pokemonSearchResult.stats; track s.stat.name) {
+            <div class="stat-row">
+                <span>{{ s.stat.name | titlecase }}</span>
+                <span class="stat-value">{{ s.base_stat }}</span>
+            </div>
+            }
+        </div>
+    </div>
+</div>
+}
