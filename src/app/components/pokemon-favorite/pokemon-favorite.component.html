@@ -1,0 +1,44 @@
+<div class="compare-title text-center mt-4">
+    <h3 class="fw-bold">Pokémon favoritos</h3>
+</div>
+
+@if (pokemons.length > 0) {
+<div class="pokemon-row">
+    @for (pokemon of pokemons; track $index) {
+    <div class="fusion-card position-relative">
+
+        <!-- Estrella de favoritos -->
+        <button class="favorite-btn position-absolute top-0 end-0 m-2" (click)="toggleFavorite(pokemon)">
+            <i
+                [ngClass]="isFavorite(pokemon) ? 'fa-solid fa-star text-warning' : 'fa-regular fa-star text-secondary'"></i>
+        </button>
+
+        <h2 class="fusion-name">{{ pokemon.name | titlecase }}</h2>
+
+        <!-- TIPOS -->
+        <div class="pokemon-types">
+            @for (t of pokemon.types; track t) {
+            <span class="type" [ngClass]="t">
+                {{ t | titlecase }}
+            </span>
+            }
+        </div>
+
+        <!-- STATS -->
+        <div class="pokemon-stats">
+            @for (s of pokemon.stats; track s.stat) {
+            <div class="stat-row">
+                <span>{{ s.stat | titlecase }}</span>
+                <span class="stat-value">{{ s.value }}</span>
+            </div>
+            }
+        </div>
+    </div>
+    }
+</div>
+} @else {
+<div class="no-favorites text-center mt-4">
+    <p class="fs-5">No tienes Pokémon favoritos aún.</p>
+    <p class="fs-6">¡Agrega algunos a tu lista de favoritos!</p>
+</div>
+}
