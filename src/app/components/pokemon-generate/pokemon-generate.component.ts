@@ -5,23 +5,27 @@ import { PokemonModel } from '../../models/pokemon.model';
 import { PokemonService } from '../../services/pokemon.service';
 import { FavoritesService } from '../../services/favorites-service';
 import { forkJoin } from 'rxjs';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-pokemon-generate',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, MatSnackBarModule],
   templateUrl: './pokemon-generate.component.html',
   styleUrl: './pokemon-generate.component.css',
 })
 export class PokemonGenerateComponent {
+
   fusionPokemon: FusionPokemonModel | null = null;
   pokemons: PokemonModel[] = [];
   allPokemonList: PokemonModel[] = [];
+  loading: boolean = false;
 
   constructor(
     private pokemonService: PokemonService,
     private favoritesService: FavoritesService,
     private cdr: ChangeDetectorRef,
+    private snackBar: MatSnackBar
   ) { }
 
   ngOnInit() {
@@ -31,40 +35,49 @@ export class PokemonGenerateComponent {
   }
 
   generateFusion() {
+    this.loading = true;
+
     forkJoin([
       this.pokemonService.getRandomPokemon(),
       this.pokemonService.getRandomPokemon(),
       this.pokemonService.getRandomPokemon()
-    ]).subscribe(([p1, p2, p3]) => {
-      this.pokemons = [p1, p2, p3];
-      this.fusionPokemon = this.fusePokemons(p1, p2, p3);
+    ]).subscribe({
+      next: ([p1, p2, p3]) => {
+        this.pokemons = [p1, p2, p3];
+        this.fusionPokemon = this.fusePokemons(p1, p2, p3);
+        this.openSnack(`¡Fusión generada: ${this.fusionPokemon.name.charAt(0).toUpperCase() + this.fusionPokemon.name.slice(1)}!`);
+        this.loading = false;
 
-      // Forzar actualización de la vista
-      this.cdr.markForCheck();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.loading = false;
+        this.cdr.detectChanges();
+      }
     });
   }
 
   fusePokemons(p1: PokemonModel, p2: PokemonModel, p3: PokemonModel) {
-    // 1️⃣ Fusionar nombre (simple y divertido)
+    // Fusionar nombre
     const fusionName =
       p1.name.slice(0, 3) +
       p2.name.slice(1, 3) +
       p3.name.slice(-3);
 
-    // 2️⃣ Fusionar tipos (máximo 2, sin repetidos)
+    // Fusionar tipos (máximo 2, sin repetidos)
     let types = [
       p1.types[0]?.type.name,
       p2.types[0]?.type.name,
       p3.types[0]?.type.name
-    ].filter(Boolean); // elimina nulos
+    ].filter(Boolean);
 
-    // quitar duplicados
+    // Quitar duplicados
     types = [...new Set(types)];
 
-    // limitar a máximo 2 tipos
+    // Limitar a máximo 2 tipos
     types = types.slice(0, 2);
 
-    // 3️⃣ Fusionar stats (promedio de los 3)
+    // Fusionar stats (promedio de los 3)
     const stats = p1.stats.map((s, i) => ({
       stat: s.stat.name,
       value: Math.floor(
@@ -74,7 +87,7 @@ export class PokemonGenerateComponent {
       )
     }));
 
-    // 4️⃣ Movimientos (1–2 random de cada uno)
+    // Movimientos (1–2 random de cada uno)
     const getRandomMove = (p: any) =>
       p.moves[Math.floor(Math.random() * p.moves.length)]?.move.name;
 
@@ -101,5 +114,13 @@ export class PokemonGenerateComponent {
   // Añadir o quitar de favoritos
   toggleFavorite(pokemon: FusionPokemonModel) {
     this.favoritesService.toggleFavorite(pokemon);
+  }
+
+  openSnack(text: string) {
+    this.snackBar.open(text, 'Cerrar', {
+      duration: 3000,
+      horizontalPosition: 'right',
+      verticalPosition: 'top',
+    });
   }
 }
