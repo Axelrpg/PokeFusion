@@ -1,0 +1,72 @@
+<div class="compare-title text-center mt-4">
+    <h3 class="fw-bold">Generar Pokémon</h3>
+</div>
+
+<div class="d-flex justify-content-center mt-3">
+    <button type="button" class="btn btn-primary px-4 py-2 fw-bold shadow-sm fusion-btn" (click)="generateFusion()">
+        Generar fusión con 3 Pokémon aleatorios
+    </button>
+</div>
+
+@if (fusionPokemon) {
+<div class="fusion-card position-relative">
+
+    <!-- Estrella de favoritos -->
+    <button class="favorite-btn position-absolute top-0 end-0 m-2"
+            (click)="toggleFavorite(fusionPokemon)">
+        <i [ngClass]="isFavorite(fusionPokemon) ? 'fa-solid fa-star text-warning' : 'fa-regular fa-star text-secondary'"></i>
+    </button>
+
+    <h2 class="fusion-name">{{ fusionPokemon.name | titlecase }}</h2>
+
+    <!-- TIPOS -->
+    <div class="pokemon-types">
+        @for (t of fusionPokemon.types; track t) {
+        <span class="type" [ngClass]="t">
+            {{ t | titlecase }}
+        </span>
+        }
+    </div>
+
+    <!-- STATS -->
+    <div class="pokemon-stats">
+        @for (s of fusionPokemon.stats; track s.stat) {
+        <div class="stat-row">
+            <span>{{ s.stat | titlecase }}</span>
+            <span class="stat-value">{{ s.value }}</span>
+        </div>
+        }
+    </div>
+</div>
+}
+
+@if (pokemons.length > 0) {
+<div class="pokemon-row">
+    @for (p of pokemons; track p.id) {
+    <div class="pokemon-card">
+        <img class="pokemon-img" [src]="p.sprites.front_default" [alt]="p.name" />
+
+        <h3 class="pokemon-name">{{ p.name | titlecase }}</h3>
+
+        <!-- TIPOS -->
+        <div class="pokemon-types">
+            @for (t of p.types; track t.type.name) {
+            <span class="type" [ngClass]="t.type.name">
+                {{ t.type.name | titlecase }}
+            </span>
+            }
+        </div>
+
+        <!-- STATS -->
+        <div class="pokemon-stats">
+            @for (s of p.stats; track s.stat.name) {
+            <div class="stat-row">
+                <span>{{ s.stat.name | titlecase }}</span>
+                <span class="stat-value">{{ s.base_stat }}</span>
+            </div>
+            }
+        </div>
+    </div>
+    }
+</div>
+}
